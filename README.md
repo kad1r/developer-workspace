@@ -4,7 +4,7 @@ Windows için workspace yöneticisi. Birden fazla workspace içinde grid halinde
 
 > Apptorium **Workspaces** ve Microsoft PowerToys **Workspaces** kavramlarından esinlenir; özellikle çoklu workspace + per-workspace pane organizasyonu odağında.
 
-<video src="https://github.com/kad1r/developer-workspace/raw/main/docs/wSpace-short.mp4" controls width="100%"></video>
+![wSpace demo](docs/wSpace-short.gif)
 
 ## Öne çıkan özellikler
 
