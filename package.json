@@ -1,6 +1,6 @@
 {
   "name": "wspace",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Windows workspace manager with terminals, browser, file explorer",
   "main": "out/main/index.js",
   "author": "kadir.avci",

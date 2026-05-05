@@ -22,9 +22,12 @@ export default function TerminalView({ pane, onTitleChange }: Props): JSX.Elemen
   useEffect(() => {
     const term = termRef.current
     const fit = fitRef.current
+    const host = hostRef.current
     if (!term) return
     term.options.fontFamily = `"${fontFamily}", Consolas, "Courier New", monospace`
     term.options.fontSize = fontSize
+    // skip fit while hidden — avoids 0×0 fit producing bogus pty cols/rows
+    if (!host || host.clientWidth === 0 || host.clientHeight === 0) return
     try {
       fit?.fit()
       window.api.pty.resize(pane.id, term.cols, term.rows)
@@ -81,18 +84,28 @@ export default function TerminalView({ pane, onTitleChange }: Props): JSX.Elemen
       })
     }
 
-    // resize observer
-    const ro = new ResizeObserver(() => {
+    // resize observer — skip 0×0 (hidden workspace) and debounce via rAF
+    let rafId = 0
+    const doFit = (): void => {
+      const host = hostRef.current
+      if (!host) return
+      // bail when host is hidden (display:none ancestor) or zero-sized
+      if (host.clientWidth === 0 || host.clientHeight === 0) return
       try {
         fit.fit()
         window.api.pty.resize(pane.id, term.cols, term.rows)
       } catch {
         /* ignore */
       }
+    }
+    const ro = new ResizeObserver(() => {
+      if (rafId) cancelAnimationFrame(rafId)
+      rafId = requestAnimationFrame(doFit)
     })
     ro.observe(hostRef.current)
 
     return () => {
+      if (rafId) cancelAnimationFrame(rafId)
       ro.disconnect()
       offData()
       offExit()
